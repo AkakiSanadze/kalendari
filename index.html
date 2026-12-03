@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>საქართველოს კალენდარი და უქმეები — ოფიციალური უქმე დღეები, აღდგომის თარიღები, გრძელი უქმეები</title>
+<meta name="description" content="საქართველოს ოფიციალური უქმე დღეები შრომის კოდექსის მიხედვით: მოძრავი და უძრავი უქმეები, მართლმადიდებლური აღდგომის ზუსტი თარიღები, გრძელი უქმეების ოპტიმიზატორი და .ics ექსპორტი.">
+<meta name="keywords" content="უქმე დღეები, საქართველო, კალენდარი, აღდგომა, გიორგობა, შვებულება, holidays Georgia">
+<meta property="og:title" content="საქართველოს კალენდარი და უქმეები">
+<meta property="og:description" content="ოფიციალური უქმე დღეები, აღდგომის გამოთვლა ნებისმიერი წლისთვის და გრძელი უქმეების ოპტიმიზატორი.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ka_GE">
+<meta name="theme-color" content="#DC2626">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="topbar">
+    <div class="brand">საქართველოს კალენდარი <small>ოფიციალური უქმეები</small></div>
+    <div class="hgroup">
+      <nav class="yearnav" aria-label="წლის არჩევა">
+        <button id="yPrev" aria-label="წინა წელი">←</button>
+        <button id="yNow" class="on">2026</button>
+        <button id="yNext" aria-label="მომდევნო წელი">→</button>
+        <button id="yToday">დღეს</button>
+      </nav>
+      <button class="thbtn" id="themeBtn" aria-label="თემის გადართვა" title="თემის გადართვა">☾</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero: უახლოესი უქმე -->
+  <div class="hero">
+    <div class="hero-main">
+      <p class="kicker">უახლოესი ოფიციალური უქმე</p>
+      <h1 id="hName">—</h1>
+      <p class="sub" id="hSub">—</p>
+    </div>
+    <aside class="hero-side">
+      <div class="count">
+        <span class="num" id="hDays">—</span> <span class="unit" id="hDaysUnit">დღე</span>
+        <div class="meta">
+          <span>თარიღი — <b id="hDate">—</b></span>
+          <span>კვირის დღე — <b id="hWeekday">—</b></span>
+          <span>ხანგრძლივობა — <b id="hLen">—</b></span>
+        </div>
+      </div>
+      <button class="btn" id="hIcs">კალენდარში დამატება (.ics)</button>
+    </aside>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar" role="toolbar" aria-label="ხედვის მართვა">
+    <button class="tb on" id="vYear">წლიური მიმოხილვა</button>
+    <button class="tb" id="vMonth">თვის დეტალური ხედვა</button>
+    <button class="tb" id="culToggle" role="switch" aria-checked="false">საეკლესიო/სახალხო დღეები</button>
+    <div class="monthnav" id="monthNav" hidden>
+      <button id="mPrev" aria-label="წინა თვე">←</button>
+      <span class="lbl" id="mLbl">—</span>
+      <button id="mNext" aria-label="მომდევნო თვე">→</button>
+    </div>
+  </div>
+
+  <!-- წლიური მიმოხილვა -->
+  <section class="block" id="yearSection">
+    <div class="sec-head"><h2 id="yearTitle">2026</h2><span>12 თვის კომპაქტური ბადე</span></div>
+    <div class="ygrid" id="yearGrid"></div>
+  </section>
+
+  <!-- თვის დეტალური ხედვა -->
+  <section class="block" id="monthSection" hidden>
+    <div class="cal" id="monthGrid" role="grid" aria-label="თვის კალენდარი"></div>
+    <p class="sec-head" style="margin-top:16px;margin-bottom:0"><span>დააჭირეთ უქმე დღეს — იხილავთ სრულ აღწერას</span></p>
+  </section>
+
+  <!-- გრძელი უქმეები -->
+  <section class="block" id="bridgeSection">
+    <div class="sec-head"><h2>გრძელი უქმეები</h2><span id="bridgeHint">1–2 შვებულება = 4-დღიანი დასვენება</span></div>
+    <div class="bridge" id="bridgeGrid"></div>
+  </section>
+
+  <!-- უქმეების სია -->
+  <section class="block" id="listSection">
+    <div class="sec-head">
+      <h2 id="listTitle">ყველა უქმე</h2>
+      <div class="hgroup">
+        <button class="tb on" data-filter="all">ყველა</button>
+        <button class="tb" data-filter="future">მომავალი</button>
+        <button class="tb" data-filter="weekend">შაბათ-კვირას დამთხვეული</button>
+        <button class="tb" data-filter="weekday">სამუშაო დღეს დამთხვეული</button>
+      </div>
+    </div>
+    <div id="listRows"></div>
+  </section>
+</main>
+
+<footer>
+  <span>წყარო: საქართველოს შრომის კოდექსი, მუხლი 30 · მოძრავი უქმეები მართლმადიდებლური პასქალიით ითვლება</span>
+  <span>© 2026 · <span id="footYear">2026</span></span>
+</footer>
+</div>
+
+<!-- მოდალი -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="mdTitle">
+  <div class="modal">
+    <button class="xbtn" id="mdClose" aria-label="დახურვა">✕</button>
+    <p class="kicker" id="mdKicker">ოფიციალური უქმე</p>
+    <h2 id="mdTitle">—</h2>
+    <p id="mdDate">—</p>
+    <p id="mdDesc">—</p>
+    <button class="btn" id="mdIcs">კალენდარში დამატება (.ics)</button>
+  </div>
+</div>
+
+<script src="/js/holidays.js"></script>
+<script src="/js/script.js"></script>
+</body>
+</html>
