@@ -158,6 +158,55 @@ filesToCheck.forEach(f => {
 });
 eq(litFail, 0, 'არცერთი ძირითადი ფაილი არ შეიცავს ფიქსირებულ წელს');
 
-console.log('\n========================================');
-console.log('შედეგი: ' + passed + ' ✓ / ' + failed + ' ✗');
-process.exit(failed > 0 ? 1 : 0);
+/* 13) Agent-Ready API handler (/api/holidays) */
+console.log('\n[13] API handler:');
+const api = require('../api/holidays.js');
+function runApi(query) {
+  return new Promise(resolve => {
+    const req = { url: 'http://x/api/holidays' + query };
+    const res = {
+      code: 200, headers: {}, body: '',
+      writeHead(c, h) { this.code = c; this.headers = h; },
+      end(b) { this.body = b || ''; resolve(this); }
+    };
+    api(req, res);
+  });
+}
+(async () => {
+  const r1 = await runApi('?year=2027');
+  eq(r1.code, 200, 'API: 200 სწორ წელზე');
+  eq(r1.headers['Content-Type'], 'application/json; charset=utf-8', 'API: JSON content-type');
+  const j1 = JSON.parse(r1.body);
+  eq(j1.easter, '2027-05-02', 'API: 2027 აღდგომა = 2027-05-02');
+  eq(j1.count, 18, 'API: 2027 = 18 ჩანაწერი');
+  ok(Array.isArray(j1.long_weekends) && j1.long_weekends.length > 0, 'API: long_weekends ითვლება');
+  ok(r1.headers['Access-Control-Allow-Origin'] === '*', 'API: CORS ჩართულია');
+
+  const r2 = await runApi('?year=2027&cultural=1');
+  const j2 = JSON.parse(r2.body);
+  ok(j2.count > j1.count, 'API: cultural=1 ზრდის ჩანაწერებს (' + j1.count + ' → ' + j2.count + ')');
+  ok(j2.cultural_included === true, 'API: cultural_included ფლაგი');
+
+  const r3 = await runApi('?year=2027&format=ics');
+  eq(r3.code, 200, 'API: ICS ფორმატი 200');
+  ok(r3.body.startsWith('BEGIN:VCALENDAR'), 'API: ICS იწყება სწორად');
+
+  const r4 = await runApi('?year=abc');
+  eq(r4.code, 400, 'API: არაციფრული წელი → 400');
+  const r5 = await runApi('?year=2200');
+  eq(r5.code, 400, 'API: 2200+ → 400 (დიაპაზონს გარეთ)');
+  const r6 = await runApi('?year=2000');
+  eq(JSON.parse(r6.body).year, 2000, 'API: 2000 დიაპაზონის ქვედა ზღვარი მუშაა');
+
+  // evergreen: api ფაილიც არ შეიძლება შეიცავდეს ფიქსირებულ წელს
+  const apiTxt = fs.readFileSync(path.join(__dirname, '..', 'api', 'holidays.js'), 'utf8');
+  ok(!/2026/.test(apiTxt), 'API: api/holidays.js არ შეიცავს ფიქსირებულ წელს');
+
+  finish();
+})().catch(e => { console.error(e); process.exit(1); });
+
+function finish() {
+  console.log('\n========================================');
+  console.log('შედეგი: ' + passed + ' ✓ / ' + failed + ' ✗');
+  process.exit(failed > 0 ? 1 : 0);
+}

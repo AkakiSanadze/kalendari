@@ -1,0 +1,26 @@
+# საქართველოს კალენდარი / Kalendari — Georgian Holidays
+
+> ოფიციალური უქმე დღეების მარადიული კალენდარი საქართველოსთვის. Evergreen calendar of Georgia's official non-working days (Labor Code of Georgia, Article 30) with Orthodox Easter computed for any year (Julian paschalia).
+
+Machine-readable data for agents: one JSON endpoint, no auth, no rate limit, CORS enabled.
+
+## API
+
+- GET /api/holidays?year=2027 → JSON: official holidays for the year (fixed + movable from Orthodox Easter), with descriptions in Georgian, plus computed long-weekend (bridge) opportunities.
+  - `&cultural=1` — include non-official church/folk observances (ნინოობა, ბარბარობა, თბილისობა…)
+  - `&extras=1` — include one-off holidays decreed by the Government of Georgia (data/extra-holidays.json)
+  - `&format=ics` — download the year as an iCalendar file
+  - year range: 2000–2199 (defaults to the current UTC year)
+  - Response fields: `year`, `easter` (ISO date), `count`, `holidays[]` (`date`, `entries[]` with `name`/`short`/`desc`/`type: official|cultural`), `long_weekends[]` (`start`, `end`, `totalDays`, `leaveDates[]`, `leaveCount`)
+  - `Cache-Control: public, s-maxage=86400` — yearly data is immutable, cache freely.
+
+## Data
+
+- `data/extra-holidays.json` — one-off government-decreed holidays, hot-add without code changes.
+- `js/holidays.js` — the pure computation core (CommonJS + browser UMD): `orthodoxEaster(year)`, `getHolidays(year, opts)`, `getLongWeekends(year, opts)`, `toICS(items)`. Requires nothing; runs in Node and browsers.
+- `tests/verify.js` — 77 automated checks (Easter invariants 2024–2100, merge/dedupe, bridge logic).
+
+## Site
+
+- Live UI: https://kalendari.vercel.app (shareable `?year=YYYY` deep links)
+- Source: https://github.com/AkakiSanadze/kalendari
