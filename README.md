@@ -40,4 +40,25 @@ node tests/verify.js   # ლოგიკის ტესტები
 
 A zero-dependency web app for Georgian official holidays — with precise Orthodox Easter calculation for any year, a long-weekend (bridge day) optimizer, and .ics export.
 
+## 🔄 მარადიულობა (Evergreen)
+
+- წელი ყველგან დინამიკურია — არსად არის ჩაშენებული ფიქსირებული წელი
+- აღდგომის ალგორითმი მუშაობს ნებისმიერი წლისთვის (+13 ოფსეტი 1900–2099, +14 — 2100-დან)
+- **URL პარამეტრი:** `?year=2027` — კონკრეტული წლის ბმულის გაზიარება
+- **სწრაფი გადამრთველი:** მიმდინარე / +1 / +2 წელი header-ში
+- **წლის მიწურულის ბანერი:** როცა წლის ყველა ოფიციალური უქმე გასულია, გვთავაზობს მომდევნო წელზე გადასვლას
+
+## 📋 ერთჯერადი უქმეები (მთავრობის დადგენილებები)
+
+`data/extra-holidays.json` — მთავრობის დადგენილებით გამოცხადებული ერთჯერადი უქმეები ძირითადი კოდის შეცვლის გარეშე ემატება:
+
+```json
+{ "holidays": [
+  { "date": "2027-06-15", "name": "დღესასწაულის სახელი", "type": "official" }
+] }
+```
+
+`type`: `official` (სრულფასოვანი უქმე — შედის hero-ში, სიაში, გრძელ უქმეებში) ან `cultural` (მხოლოდ კალენდარში ჩანს).
+Push-ზე GitHub Actions ავტომატურად ავალიდატებს ფაილს (`.github/workflows/validate-extras.yml`).
+
 **Stack:** semantic HTML5 · modern CSS (Custom Properties, Grid) · vanilla ES6+ · zero dependencies.

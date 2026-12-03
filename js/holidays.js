@@ -26,8 +26,10 @@
 
   /* ---------- მართლმადიდებლური აღდგომა (იულიანური პასქალია) ----------
      Meeus/Jones/Butcher-ის იულიანური ვარიანტი; იულიანური → გრიგორიანული
-     გადაყვანა +13 დღით (1900–2099 წლებში). აბრუნებს ISO სტრიქონს. */
+     გადაყვანა დინამიკური ოფსეტით: +13 დღე (1900–2099), +14 დღე (2100–2199).
+     მუშაობს ნებისმიერი წლისთვის. აბრუნებს ISO სტრიქონს. */
   function orthodoxEaster(year) {
+    if (year < 1583) throw new Error('აღდგომა გამოითვლება 1583 წლიდან (გრიგორიანული კალენდარი)');
     const a = year % 4;
     const b = year % 7;
     const c = year % 19;
@@ -35,7 +37,8 @@
     const e = (2 * a + 4 * b - d + 34) % 7;
     const month = Math.floor((d + e + 114) / 31); // 3 = მარტი, 4 = აპრილი (იულიანური)
     const day = ((d + e + 114) % 31) + 1;
-    const greg = new Date(Date.UTC(year, month - 1, day + 13)); // +13 დღე (1900–2099)
+    const offset = year >= 2100 ? 14 : 13; // საუკუნის გადასვლა: 2100-დან ოფსეტი +14 ხდება
+    const greg = new Date(Date.UTC(year, month - 1, day + offset));
     return iso(greg.getUTCFullYear(), greg.getUTCMonth() + 1, greg.getUTCDate());
   }
 
@@ -133,16 +136,32 @@
       }, 'cultural');
     }
 
+    // ერთჯერადი უქმეები მთავრობის დადგენილებით — data/extra-holidays.json-იდან
+    if (opts && Array.isArray(opts.extras)) {
+      opts.extras.forEach(function (x) {
+        if (!x || typeof x.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x.date)) return;
+        if (Number(x.date.slice(0, 4)) !== year) return;
+        push(x.date, {
+          name: x.name || 'დადგენილებით გამოცხადებული უქმე',
+          short: x.short || x.name || 'ერთჯერადი უქმე',
+          desc: x.desc || 'საქართველოს მთავრობის შესაბამისი დადგენილებით ერთჯერადად გამოცხადებული უქმე დღე.'
+        }, x.type === 'official' ? 'official' : 'cultural');
+      });
+    }
+
     return Array.from(byDate.values()).sort(function (a, b) {
       return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
     });
   }
 
   /* ---------- გრძელი უქმეები (შვებულების ოპტიმიზატორი) ----------
-     პოულობს ბლოკებს, სადაც 1–2 შვებულებით 4+ დღიანი დასვენება მიიღება. */
+     პოულობს ორივე ტიპის ბლოკს:
+     • ბუნებრივი — უქმე ორშაბათს/პარასკევს, თავისთავად ეკვრის შაბათ-კვირას;
+     • Bridge — უქმე სამშაბათს/ხუთშაბათს, სადაც 1–2 დღის შვებულებით
+       gap-ის გადახტომით 4-დღიანი დასვენება გამოდის. */
   function getLongWeekends(year, opts) {
     const includeCultural = !!(opts && opts.includeCultural);
-    const holidays = getHolidays(year, { includeCultural: includeCultural })
+    const holidays = getHolidays(year, { includeCultural: includeCultural, extras: opts && opts.extras })
       .filter(function (h) { return h.entries.some(function (e) { return e.type === 'official'; }); });
     const holSet = new Set(holidays.map(function (h) { return h.date; }));
 
@@ -151,14 +170,37 @@
       return wd === 0 || wd === 6 || holSet.has(isoStr);
     }
 
-    const seen = new Set();
+    // ბლოკის გაფართოება ერთი მიმართულებით: თავისუფალი დღეები უწყვეტად,
+    // ხოლო 1–2-დღიანი სამუშაო gap (ზედიზედაც კი) გადაიხტება, თუ მის მიღმა
+    // კვლავ თავისუფალი დღეა — სწორედ ასე იპოვნება სამშაბათის/ხუთშაბათის უქმეები.
+    function expand(fromIso, dir, gaps) {
+      let cur = fromIso;
+      while (true) {
+        let probe = cur, wcount = 0;
+        while (wcount <= (2 - gaps.length)) {
+          probe = addDays(probe, dir);
+          if (isFree(probe)) break;
+          wcount++;
+        }
+        if (isFree(probe)) {
+          let g = addDays(cur, dir);
+          while (g !== probe) { gaps.push(g); g = addDays(g, dir); }
+          cur = probe;
+          continue;
+        }
+        break;
+      }
+      return cur;
+    }
+
+    const covered = new Set();
     const out = [];
     holidays.forEach(function (h) {
-      if (seen.has(h.date)) return;
-      let start = h.date, end = h.date;
-      while (isFree(addDays(start, -1))) { start = addDays(start, -1); seen.add(start); }
-      while (isFree(addDays(end, 1)))   { end = addDays(end, 1);   seen.add(end); }
-      // ბლოკში შვებულების საჭირო დღეები
+      if (covered.has(h.date)) return;
+      const gaps = [];
+      const start = expand(h.date, -1, gaps);
+      const end = expand(h.date, 1, gaps);
+      // ბლოკში შვებულების საჭირო დღეები (სამუშაო დღეები ბლოკის შიგნით)
       const leave = [];
       let cur = start;
       while (cur <= end) {
@@ -172,8 +214,17 @@
       // სუფთა შემთხვევები: 4+ დღე 1–2 შვებულებით, ან 3+ დღე საერთოდ შვებულების გარეშე
       if ((total >= 4 && leave.length >= 1 && leave.length <= 2) ||
           (total >= 3 && leave.length === 0)) {
+        let c = start;
+        while (c <= end) { covered.add(c); c = addDays(c, 1); }
+        // ანქორ უქმის კვირის დღე — bridge-ის ბეჯისთვის (სამშ/ხუთშ = 1 დღის შვებულება)
+        const holInBlock = holidays.filter(function (x) { return x.date >= start && x.date <= end; })
+          .map(function (x) { return x.date; })
+          .filter(function (d) { const w = weekdayOf(d); return w !== 0 && w !== 6; });
+        const anchorDate = holInBlock[0] || h.date;
         out.push({ start: start, end: end, totalDays: total, leaveDates: leave,
                    leaveCount: leave.length,
+                   anchorDate: anchorDate,
+                   anchorWeekday: weekdayOf(anchorDate),
                    names: holidays.filter(function (x) { return x.date >= start && x.date <= end; })
                      .flatMap(function (x) { return x.entries.map(function (e) { return e.short; }); }) });
       }

@@ -24,17 +24,25 @@
   })();
 
   const state = {
-    year: Number(todayISO.slice(0, 4)),
+    year: (() => {
+      // URL პარამეტრი ?year=YYYY — კონკრეტული წლის ბმულის გასაზიარებლად
+      const p = new URLSearchParams(location.search);
+      const y = parseInt(p.get('year'), 10);
+      return (y >= 2000 && y <= 2199) ? y : Number(todayISO.slice(0, 4));
+    })(),
     view: 'year',
     month: Number(todayISO.slice(5, 7)) - 1,
     cultural: localStorage.getItem('kalendari-cultural') === '1',
-    filter: 'all'
+    filter: 'all',
+    extras: [] // data/extra-holidays.json — ერთჯერადი უქმეები მთავრობის დადგენილებით
   };
 
   /* ---------- DOM ---------- */
   const $ = (id) => document.getElementById(id);
   const el = {
     yPrev: $('yPrev'), yNow: $('yNow'), yNext: $('yNext'), yToday: $('yToday'),
+    quickYears: $('quickYears'),
+    yearBanner: $('yearBanner'), yearBannerText: $('yearBannerText'), yearBannerBtn: $('yearBannerBtn'),
     themeBtn: $('themeBtn'),
     hName: $('hName'), hSub: $('hSub'), hDays: $('hDays'), hDaysUnit: $('hDaysUnit'),
     hDate: $('hDate'), hWeekday: $('hWeekday'), hLen: $('hLen'), hIcs: $('hIcs'),
@@ -56,7 +64,7 @@
      Date.UTC(+a.slice(0,4), +a.slice(5,7)-1, +a.slice(8,10))) / 86400000);
 
   function holidaysOf(year) {
-    return H.getHolidays(year, { includeCultural: state.cultural });
+    return H.getHolidays(year, { includeCultural: state.cultural, extras: state.extras });
   }
   function holidayMap(year) {
     const m = new Map();
@@ -129,6 +137,44 @@
       if (curOff && nxtOff) { days++; cur = nxt; } else break;
     }
     return days;
+  }
+
+  /* ---------- წლის მიწურულის ჭკვიანი ბანერი ---------- */
+  function renderBanner() {
+    const offs = holidaysOf(state.year).filter(h => h.entries.some(e => e.type === 'official'));
+    const last = offs.length ? offs[offs.length - 1].date : null;
+    const show = last !== null && last < todayISO;
+    el.yearBanner.hidden = !show;
+    if (show) {
+      el.yearBannerText.textContent =
+        state.year + ' წლის ყველა ოფიციალური უქმე დასრულდა — მომდევნო უქმე ' + (state.year + 1) + ' წელსაა.';
+      el.yearBannerBtn.textContent = (state.year + 1) + ' წლის კალენდარი →';
+      el.yearBannerBtn.onclick = () => { state.year++; renderAll(); };
+    }
+  }
+
+  /* ---------- წლების სწრაფი გადამრთველი (ახლა · +1 · +2) ---------- */
+  function renderQuickYears() {
+    const cur = Number(todayISO.slice(0, 4));
+    const q = el.quickYears;
+    q.innerHTML = '';
+    [cur, cur + 1, cur + 2].forEach((y, i) => {
+      const b = document.createElement('button');
+      b.textContent = y;
+      b.setAttribute('aria-label', (i === 0 ? 'მიმდინარე' : '+' + i) + ' წელი ' + y);
+      b.classList.toggle('on', y === state.year);
+      b.addEventListener('click', () => { state.year = y; renderAll(); });
+      q.appendChild(b);
+    });
+  }
+
+  /* ---------- URL სინქრონი (?year=) ---------- */
+  function updateURL() {
+    const cur = Number(todayISO.slice(0, 4));
+    const url = new URL(location.href);
+    if (state.year === cur) url.searchParams.delete('year');
+    else url.searchParams.set('year', String(state.year));
+    history.replaceState(null, '', url);
   }
 
   /* ---------- Hero ---------- */
@@ -263,7 +309,7 @@
 
   /* ---------- გრძელი უქმეები ---------- */
   function renderBridge() {
-    const lw = H.getLongWeekends(state.year, { includeCultural: false });
+    const lw = H.getLongWeekends(state.year, { includeCultural: false, extras: state.extras });
     el.bridgeGrid.innerHTML = '';
     el.bridgeHint.textContent = lw.length
       ? '1–2 შვებულება = 4-დღიანი დასვენება · ' + lw.length + ' შესაძლებლობა ' + state.year + ' წელს'
@@ -272,9 +318,16 @@
     lw.forEach(w => {
       const card = document.createElement('article');
       card.className = 'bcard';
+      // ბეჯი 1: ბლოკის ტიპი — ბუნებრივი (ორშ/პარ) ან bridge (სამშ/ხუთშ)
+      const wdMon = (w.anchorWeekday + 6) % 7; // 0=ორშაბათი ... 6=კვირა
+      let kindCls = 'natural', kindTxt;
+      if (w.leaveCount === 0) { kindCls = 'free'; kindTxt = 'თავისთავად'; }
+      else if (wdMon === 0 || wdMon === 4) { kindTxt = 'ბუნებრივი · ' + KA_DOW_FULL[wdMon]; }
+      else { kindCls = 'bridge'; kindTxt = 'Bridge · ' + KA_DOW_FULL[wdMon]; }
+      // ბეჯი 2: შვებულება
       const leaveTxt = w.leaveCount === 0
         ? 'შვებულება არ სჭირდება'
-        : 'შვებულება: ' + w.leaveCount + ' დღე (' + w.leaveDates.map(d => humanDate(d, false)).join(', ') + ')';
+        : w.leaveCount + ' შვებულება: ' + w.leaveDates.map(d => humanDate(d, false)).join(', ');
       card.innerHTML =
         '<div class="top"><span class="gain">' + w.totalDays + ' დღე</span>' +
         '<span class="rng">' + humanDate(w.start, false) + ' – ' + humanDate(w.end, false) + '</span></div>' +
@@ -282,7 +335,8 @@
         '<p>' + (w.leaveCount === 0
           ? 'უქმე და შაბათ-კვირა თავისთავად იკრიბება — არაფრის გაკეთება არ მოგიწევთ.'
           : 'აიღეთ ' + w.leaveCount + '-დღიანი შვებულება და მიიღეთ ' + w.totalDays + ' დღიანი დასვენება.') + '</p>' +
-        '<span class="leave' + (w.leaveCount === 0 ? ' free' : '') + '">' + leaveTxt + '</span>';
+        '<div class="pills"><span class="pill ' + kindCls + '">' + kindTxt + '</span>' +
+        '<span class="pill">' + leaveTxt + '</span></div>';
       el.bridgeGrid.appendChild(card);
     });
   }
@@ -419,13 +473,28 @@
   /* ---------- რენდერი ---------- */
   function renderAll() {
     renderHero();
+    renderQuickYears();
     renderYear();
     renderMonth();
     renderBridge();
     renderList();
+    renderBanner();
+    updateURL();
   }
 
   initTheme();
   renderCulToggle();
   renderAll();
+
+  /* extra-holidays.json — ერთჯერადი უქმეები; ჩატვირთვის შემდეგ ხელახლა რენდერდება.
+     ფაილის არარსებობა/შეცდომა არ ტეხავს აპლიკაციას. */
+  fetch('/data/extra-holidays.json')
+    .then(r => (r.ok ? r.json() : null))
+    .then(j => {
+      if (j && Array.isArray(j.holidays)) {
+        state.extras = j.holidays;
+        renderAll();
+      }
+    })
+    .catch(() => { /* extra უქმეების გარეშე გავაგრძელებთ */ });
 })();

@@ -1,0 +1,24 @@
+name: Validate extra-holidays.json
+
+on:
+  push:
+    paths:
+      - 'data/extra-holidays.json'
+      - 'tests/validate-extras.js'
+  pull_request:
+    paths:
+      - 'data/extra-holidays.json'
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: ვალიდაცია
+        run: node tests/validate-extras.js
+      - name: ლოგიკის ტესტები
+        run: node tests/verify.js

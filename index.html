@@ -23,18 +23,25 @@
     <div class="hgroup">
       <nav class="yearnav" aria-label="წლის არჩევა">
         <button id="yPrev" aria-label="წინა წელი">←</button>
-        <button id="yNow" class="on">2026</button>
+        <button id="yNow" class="on">—</button>
         <button id="yNext" aria-label="მომდევნო წელი">→</button>
         <button id="yToday">დღეს</button>
       </nav>
+      <nav class="yearnav" id="quickYears" aria-label="სწრაფი გადართვა"></nav>
       <button class="thbtn" id="themeBtn" aria-label="თემის გადართვა" title="თემის გადართვა">☾</button>
     </div>
   </div>
 </header>
 
 <main>
+  <!-- წლის მიწურულის ჭკვიანი ბანერი -->
+  <div id="yearBanner" class="yearbanner" hidden>
+    <span id="yearBannerText">—</span>
+    <button class="btn" id="yearBannerBtn">—</button>
+  </div>
+
   <!-- Hero: უახლოესი უქმე -->
-  <div class="hero">
+<div class="hero">
     <div class="hero-main">
       <p class="kicker">უახლოესი ოფიციალური უქმე</p>
       <h1 id="hName">—</h1>
@@ -67,7 +74,7 @@
 
   <!-- წლიური მიმოხილვა -->
   <section class="block" id="yearSection">
-    <div class="sec-head"><h2 id="yearTitle">2026</h2><span>12 თვის კომპაქტური ბადე</span></div>
+    <div class="sec-head"><h2 id="yearTitle">—</h2><span>12 თვის კომპაქტური ბადე</span></div>
     <div class="ygrid" id="yearGrid"></div>
   </section>
 
@@ -100,7 +107,7 @@
 
 <footer>
   <span>წყარო: საქართველოს შრომის კოდექსი, მუხლი 30 · მოძრავი უქმეები მართლმადიდებლური პასქალიით ითვლება</span>
-  <span>© 2026 · <span id="footYear">2026</span></span>
+  <span>© <span id="footYear">—</span></span>
 </footer>
 </div>
 
