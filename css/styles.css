@@ -52,7 +52,7 @@ header{border-bottom:1px solid var(--hair);position:sticky;top:0;background:var(
 /* ---------- Year-end banner ---------- */
 .yearbanner{display:flex;justify-content:space-between;align-items:center;gap:var(--sp2);padding:var(--sp2) var(--sp3);border:1px solid var(--hair);border-top:none;background:var(--accent-soft);flex-wrap:wrap;animation:riseIn .25s ease}
 .yearbanner span{font-size:var(--fs-s);color:var(--ink);font-weight:500}
-.yearbanner .btn{min-height:44px}
+.yearbanner .btn{min-height:44px;background:var(--surface);color:var(--ink);border:1px solid var(--ink)}
 
 /* ---------- Hero ---------- */
 .hero{display:grid;grid-template-columns:1fr 340px;border-bottom:1px solid var(--hair)}
@@ -197,7 +197,7 @@ footer{padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 24px)}
   .count{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
   .count .num{font-size:2.25rem}
   .count .unit{margin-top:0}
-  .count .meta{flex-basis:100%;margin-top:var(--sp1)}
+  .count .meta{flex-basis:100%;margin-top:var(--sp2)}
   .hero .btn{width:100%}
 
   /* tap-ზონები ≥44px */
