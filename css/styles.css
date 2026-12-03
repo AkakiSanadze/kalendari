@@ -45,7 +45,7 @@ header{border-bottom:1px solid var(--hair);position:sticky;top:0;background:var(
 .yearnav button:first-child{border-left:1px solid var(--hair);border-radius:0}
 .yearnav button:hover{background:var(--wash)}
 .yearnav .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.thbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--hair);background:var(--surface);display:grid;place-items:center;transition:transform .2s ease,border-color .15s}
+.thbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--hair);background:var(--surface);color:var(--ink);display:grid;place-items:center;transition:transform .2s ease,border-color .15s}
 .thbtn:hover{transform:rotate(15deg);border-color:var(--ink-mute)}
 
 /* ---------- Hero ---------- */
