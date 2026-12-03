@@ -162,6 +162,7 @@
       const b = document.createElement('button');
       b.textContent = y;
       b.setAttribute('aria-label', (i === 0 ? 'მიმდინარე' : '+' + i) + ' წელი ' + y);
+      if (i === 0) b.classList.add('qcur'); // მობილურზე იმალება — სტეპერში უკვე ჩანს
       b.classList.toggle('on', y === state.year);
       b.addEventListener('click', () => { state.year = y; renderAll(); });
       q.appendChild(b);

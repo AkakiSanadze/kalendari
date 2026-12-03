@@ -37,6 +37,7 @@ button{font:inherit;cursor:pointer}
 /* ---------- Header ---------- */
 header{border-bottom:1px solid var(--hair);position:sticky;top:0;background:var(--bg);z-index:50}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:var(--sp2);min-height:64px;padding:10px 0;flex-wrap:wrap}
+.brandline{display:flex;align-items:center;gap:var(--sp2)}
 .brand{display:flex;align-items:baseline;gap:var(--sp2);font-weight:700;letter-spacing:.02em}
 .brand small{font-weight:400;color:var(--ink-mute);font-size:var(--fs-s)}
 .hgroup{display:flex;align-items:center;gap:var(--sp2);flex-wrap:wrap}
@@ -61,7 +62,7 @@ header{border-bottom:1px solid var(--hair);position:sticky;top:0;background:var(
 .hero .sub{margin-top:var(--sp3);color:var(--ink-soft);max-width:46ch}
 .hero-side{padding:var(--sp6) var(--sp2) var(--sp6) var(--sp4);display:flex;flex-direction:column;justify-content:space-between;gap:var(--sp3)}
 .count .num{font-size:var(--fs-2xl);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.count .unit{font-size:var(--fs-s);color:var(--ink-mute)}
+.count .unit{font-size:var(--fs-s);color:var(--ink-soft);font-weight:500}
 .meta{display:grid;gap:var(--sp1);font-size:var(--fs-s);color:var(--ink-soft);margin-top:var(--sp2)}
 .meta b{color:var(--ink);font-weight:600}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 var(--sp3);border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-size:var(--fs-s);font-weight:600;border-radius:0;transition:opacity .15s ease,transform .1s ease}
@@ -167,12 +168,48 @@ footer a{color:var(--ink-soft)}
   .ygrid{grid-template-columns:repeat(3,1fr)}
   .bridge{grid-template-columns:1fr}
 }
+/* ---------- Safe area + bottom breathing room (Telegram/in-app browser toolbars) ---------- */
+body{padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 8px)}
+footer{padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 24px)}
+
+/* ---------- Mobile: სრული რესტრუქტურიზაცია ---------- */
 @media(max-width:640px){
-  .hero-main{padding:var(--sp4) 0}
+  /* header: ორი სუფთა რიგი — ბრენდი+თემა, შემდეგ წლების კონტროლები */
+  .topbar{flex-direction:column;align-items:stretch;gap:10px;min-height:0;padding:12px 0}
+  .brandline{justify-content:space-between}
+  header .hgroup{display:flex;flex-wrap:nowrap;gap:8px}
+  header .hgroup .yearnav{flex:1 1 auto}
+  header .hgroup .yearnav button{flex:1 1 auto;height:44px;min-width:0;padding:0 6px;white-space:nowrap;overflow:hidden}
+  header #quickYears{flex:0 0 auto}
+  header #quickYears .qcur{display:none} /* მიმდინარე წელი სტეპერში უკვე ჩანს */
+  header #quickYears button{height:44px;min-width:52px;padding:0 8px}
+  .brand small{display:none}
+
+  /* ბანერი: სრული სიგანის CTA + კომპაქტური პადინგი */
+  .yearbanner{flex-direction:column;align-items:stretch;gap:8px;padding:var(--sp2)}
+  .yearbanner .btn{width:100%}
+
+  /* hero: კომპაქტური ტიპოგრაფია და შემცირებული ჰაერი */
+  .hero-main{padding:var(--sp2) 0 var(--sp2)}
+  .hero h1{font-size:clamp(1.75rem,8vw,2.25rem)}
+  .hero .sub{margin-top:var(--sp1)}
+  .hero-side{padding:var(--sp2) 0 var(--sp3);gap:var(--sp2)}
+  .count{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .count .num{font-size:2.25rem}
+  .count .unit{margin-top:0}
+  .count .meta{flex-basis:100%;margin-top:var(--sp1)}
+  .hero .btn{width:100%}
+
+  /* tap-ზონები ≥44px */
+  .tb{flex:1 1 auto;padding:10px 12px}
+  .row .icsb{min-height:44px}
+  .monthnav{margin-left:0;width:100%;justify-content:center}
+
+  /* კალენდრები და სიები */
   .ygrid{grid-template-columns:repeat(2,1fr)}
   .cal .day{min-height:56px;padding:4px 6px}
   .cal .day .tag{display:none}
-  .row{grid-template-columns:88px 1fr auto}
+  .row{grid-template-columns:88px 1fr 44px}
   .row .wd{display:none}
-  .monthnav{margin-left:0}
+  .ygrid .mini .g i{font-size:8px}
 }
